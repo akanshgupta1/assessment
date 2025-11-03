@@ -111,7 +111,7 @@ sh setup_ebs_csi.sh
 
 ---
 
-## 2. 🍃 Deploy MongoDB via Bitnami Helm Chart
+## 2. Deploy MongoDB via Bitnami Helm Chart
 
 a. The `demo` namespace and MongoDB secret were already created via Terraform code.
 
@@ -135,7 +135,7 @@ e. Create a Kubernetes secret for **MONGO_URI** (refer `help.txt` for example).
 
 ---
 
-## 3. 🚀 Deploy Sample Application
+## 3. Deploy Sample Application
 
 ### a. Build & Push App Image to AWS ECR
 
