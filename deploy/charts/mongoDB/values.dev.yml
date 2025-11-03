@@ -1,0 +1,29 @@
+global:
+  namespaceOverride: demo
+
+architecture: standalone
+useStatefulSet: true
+replicaCount: 1
+
+auth:
+  enabled: true
+  existingSecret: mongo-auth
+  rootUser: root
+  username: demo-user
+  database: demo-app-db
+
+persistence:
+  enabled: true
+  storageClass: gp2
+  size: 8Gi
+
+# service:
+#   type: ClusterIP
+
+# readinessProbe:
+#   initialDelaySeconds: 30
+#   periodSeconds: 10
+
+# livenessProbe:
+#   initialDelaySeconds: 60
+#   periodSeconds: 20

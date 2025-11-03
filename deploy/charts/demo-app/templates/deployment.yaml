@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "demo-app.fullname" . }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ include "demo-app.name" . }}
+  template:
+    metadata:
+      labels:
+        app: {{ include "demo-app.name" . }}
+    spec:
+      containers:
+        - name: demo
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.service.port }}
+          env:
+            - name: MONGO_DB
+              value: {{ .Values.env.mongoDB | quote }}
+            - name: MONGO_COLLECTION
+              value: {{ .Values.env.mongoCollection | quote }}
+            - name: MONGO_URI
+              valueFrom:
+                secretKeyRef:
+                  name: demo-mongo-secret
+                  key: MONGO_URI
+            # - name: MONGO_URI
+            #   value: "mongodb://{{ .Values.env.mongoUsername }}:$(MONGO_PASSWORD)@mongo-mongodb.demo.svc.cluster.local:27017/{{ .Values.env.mongoDatabase }}?authSource={{ .Values.env.mongoDatabase }}"
+            # - name: MONGO_PASSWORD
+            #   valueFrom:
+            #     secretKeyRef:
+            #       name: mongo-auth
+            #       key: mongodb-passwords
+
+          resources:
+            requests:
+              cpu: {{ .Values.resources.requests.cpu }}
+              memory: {{ .Values.resources.requests.memory }}
+            limits:
+              cpu: {{ .Values.resources.limits.cpu }}
+              memory: {{ .Values.resources.limits.memory }}
+          
+          {{- with .Values.livenessProbe }}
+          livenessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          {{- with .Values.readinessProbe }}
+          readinessProbe:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}

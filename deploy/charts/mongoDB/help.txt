@@ -1,0 +1,22 @@
+####### Follow below commands to check if MongoDB service is running fine & reachable. #######
+
+mongo-mongodb.demo.svc.cluster.local
+export MONGODB_ROOT_PASSWORD=$(kubectl get secret --namespace demo mongo-auth -o jsonpath="{.data.mongodb-root-password}" | base64 -d)
+export MONGODB_PASSWORD=$(kubectl get secret --namespace demo mongo-auth -o jsonpath="{.data.mongodb-passwords}" | base64 -d | awk -F',' '{print $1}')
+
+kubectl run --namespace demo mongo-mongodb-client --rm --tty -i --restart='Never' --env="MONGODB_ROOT_PASSWORD=$MONGODB_ROOT_PASSWORD" --image registry-1.docker.io/bitnami/mongodb:latest --command -- bash
+
+mongosh admin --host "mongo-mongodb" --authenticationDatabase admin -u $MONGODB_ROOT_USER -p $MONGODB_ROOT_PASSWORD
+
+To connect to your database from outside the cluster execute the following commands:
+
+    kubectl port-forward --namespace demo svc/mongo-mongodb 27017:27017 &
+    mongosh --host 127.0.0.1 --authenticationDatabase admin -p $MONGODB_ROOT_PASSWORD
+
+
+
+####### Follow below command to create k8s secret for MONGO_URI. ########
+
+kubectl create secret generic demo-mongo-secret \
+  --from-literal=MONGO_URI='mongodb://<mongo-user>:<mongo-user-password>@<mongo-service>:27017/<mongo-user-db>' \
+  -n demo

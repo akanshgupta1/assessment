@@ -1,0 +1,4 @@
+apiVersion: v2
+name: demo-app
+description: Demo app to validate Mongo connectivity
+version: 0.1.0
